@@ -13,6 +13,10 @@ const payloadName = document.getElementById("payloadName");
 const payloadId = document.getElementById("payloadId");
 const payloadBadge = document.getElementById("payloadBadge");
 const launchBay = document.getElementById("launchBay");
+const launchSky = document.getElementById("launchSky");
+const launchTelemetry = document.getElementById("launchTelemetry");
+const launchCount = document.getElementById("launchCount");
+const launchFlash = document.getElementById("launchFlash");
 const briefWhy = document.getElementById("briefWhy");
 const briefOutput = document.getElementById("briefOutput");
 const briefCollab = document.getElementById("briefCollab");
@@ -28,6 +32,22 @@ let launchData = {
   collabTask: "",
   humanTask: "",
   whyAiFit: "",
+};
+
+const launchState = {
+  stars: Array.from({ length: 170 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    z: Math.random() * 0.9 + 0.1,
+  })),
+  particles: [],
+  phase: "idle",
+  speed: 0.00024,
+  rocketY: 0,
+  rocketV: 0,
+  flameOn: false,
+  running: false,
+  warpTriggered: false,
 };
 
 const interviewPrompt = `Can you identify one thing I can hand off to AI today, one thing I can work with AI on together, and one thing today only I can do as a human?
@@ -72,6 +92,7 @@ Rules:
 
 promptText.value = interviewPrompt;
 refreshPayloadVisuals();
+initializeLaunchScene();
 
 document.getElementById("copyPrompt").addEventListener("click", async () => {
   await navigator.clipboard.writeText(interviewPrompt);
@@ -210,13 +231,221 @@ function hashString(value) {
 }
 
 function playLaunchAnimation() {
-  launchBay.classList.remove("launching");
-  void launchBay.offsetWidth;
-  launchBay.classList.add("launching");
+  if (launchState.running) return;
+  runLaunchSequence();
+}
+
+function initializeLaunchScene() {
+  resizeLaunchCanvas();
+  window.addEventListener("resize", resizeLaunchCanvas);
+  window.requestAnimationFrame(renderLaunchFrame);
+  launchTelemetry.textContent = "// READY FOR LAUNCH";
+}
+
+function resizeLaunchCanvas() {
+  const rect = launchBay.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  launchSky.width = Math.max(1, Math.floor(rect.width * ratio));
+  launchSky.height = Math.max(1, Math.floor(rect.height * ratio));
+}
+
+function drawRocket(ctx, x, y, scale) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+
+  if (launchState.flameOn) {
+    const flameLength = 34 + Math.random() * 24 + launchState.rocketV * 6;
+    const flame = ctx.createLinearGradient(0, 40, 0, 40 + flameLength);
+    flame.addColorStop(0, "#fff6c8");
+    flame.addColorStop(0.3, "#ffb347");
+    flame.addColorStop(1, "rgba(255,60,0,0)");
+    ctx.fillStyle = flame;
+    ctx.beginPath();
+    ctx.moveTo(-14, 40);
+    ctx.quadraticCurveTo(0, 40 + flameLength * 1.3, 14, 40);
+    ctx.fill();
+    ctx.shadowColor = "#ff9a2e";
+    ctx.shadowBlur = 32;
+  }
+
+  ctx.fillStyle = "#e9ecf7";
+  ctx.beginPath();
+  ctx.moveTo(0, -70);
+  ctx.bezierCurveTo(26, -40, 22, 20, 18, 40);
+  ctx.lineTo(-18, 40);
+  ctx.bezierCurveTo(-22, 20, -26, -40, 0, -70);
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#ff6a3d";
+  ctx.beginPath();
+  ctx.moveTo(-18, 10);
+  ctx.lineTo(-36, 46);
+  ctx.lineTo(-16, 40);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(18, 10);
+  ctx.lineTo(36, 46);
+  ctx.lineTo(16, 40);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0, -70);
+  ctx.bezierCurveTo(10, -58, 14, -50, 16, -44);
+  ctx.lineTo(-16, -44);
+  ctx.bezierCurveTo(-14, -50, -10, -58, 0, -70);
+  ctx.fill();
+
+  ctx.fillStyle = "#1b2350";
+  ctx.beginPath();
+  ctx.arc(0, -18, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#7cf3ff";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function renderLaunchFrame() {
+  const ctx = launchSky.getContext("2d");
+  if (!ctx) return;
+
+  const width = launchSky.width;
+  const height = launchSky.height;
+  const ratio = window.devicePixelRatio || 1;
+
+  ctx.fillStyle = `rgba(5, 6, 15, ${launchState.phase === "warp" ? 0.25 : 0.6})`;
+  ctx.fillRect(0, 0, width, height);
+
+  for (const star of launchState.stars) {
+    star.y += launchState.speed * star.z * (launchState.phase === "warp" ? 60 : 1);
+    if (star.y > 1) {
+      star.y = 0;
+      star.x = Math.random();
+    }
+
+    const x = star.x * width;
+    const y = star.y * height;
+    const trail = launchState.phase === "warp" ? star.z * 40 * ratio : 0;
+    ctx.strokeStyle = `rgba(220, 235, 255, ${star.z})`;
+    ctx.lineWidth = star.z * 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x, y - trail - 1);
+    ctx.stroke();
+  }
+
+  const scale = (Math.min(width, height) / 520) * 1.2;
+  const rocketX = width / 2;
+  const baseline = height * 0.78;
+
+  if (launchState.phase !== "idle" && launchState.phase !== "done") {
+    if (launchState.phase === "lift") {
+      launchState.rocketV += 0.12;
+      launchState.rocketY += launchState.rocketV * ratio;
+      if (baseline - launchState.rocketY < -200 * scale && !launchState.warpTriggered) {
+        launchState.warpTriggered = true;
+        triggerWarp();
+      }
+    }
+
+    const rocketY = baseline - launchState.rocketY;
+    if (launchState.flameOn) {
+      const particleCount = launchState.phase === "lift" ? 10 : 5;
+      for (let index = 0; index < particleCount; index += 1) {
+        launchState.particles.push({
+          x: rocketX + (Math.random() - 0.5) * 30 * scale,
+          y: rocketY + 50 * scale,
+          vx: (Math.random() - 0.5) * (launchState.phase === "lift" ? 4 : 9),
+          vy: Math.random() * 3 + (launchState.phase === "lift" ? 2 : 0.5),
+          r: Math.random() * 14 + 8,
+          a: 1,
+        });
+      }
+    }
+
+    for (const particle of launchState.particles) {
+      particle.x += particle.vx;
+      particle.y += particle.vy;
+      particle.vy *= 0.97;
+      particle.r += 0.9;
+      particle.a -= 0.012;
+      ctx.fillStyle = `rgba(${particle.a > 0.7 ? "255,180,90" : "180,185,210"},${Math.max(particle.a, 0) * 0.35})`;
+      ctx.beginPath();
+      ctx.arc(particle.x, particle.y, particle.r * scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    launchState.particles = launchState.particles.filter((particle) => particle.a > 0);
+
+    if (launchState.phase !== "warp") {
+      drawRocket(ctx, rocketX, rocketY, scale);
+    }
+  } else if (launchState.phase === "idle") {
+    drawRocket(ctx, rocketX, baseline, scale);
+  }
+
+  window.requestAnimationFrame(renderLaunchFrame);
+}
+
+async function runLaunchSequence() {
+  launchState.running = true;
+  launchState.phase = "pad";
+  launchState.rocketY = 0;
+  launchState.rocketV = 0;
+  launchState.particles = [];
+  launchState.flameOn = false;
+  launchState.warpTriggered = false;
+
+  const steps = [
+    "TASK LOCKED",
+    "CONTEXT LOADED",
+    "INPUTS ONBOARD",
+    "GUARDRAILS ARMED",
+    "DONE CRITERIA SET",
+  ];
+
+  for (const step of steps) {
+    launchTelemetry.textContent = `// ${step} ✓`;
+    await wait(340);
+  }
+
+  launchTelemetry.textContent = "// T-MINUS";
+  for (const number of ["3", "2", "1"]) {
+    launchCount.textContent = number;
+    launchCount.classList.remove("pop");
+    void launchCount.offsetWidth;
+    launchCount.classList.add("pop");
+    if (number === "1") launchState.flameOn = true;
+    await wait(820);
+  }
+
+  launchTelemetry.textContent = "// LIFTOFF";
   launchStatus.textContent = `Launching "${launchData.task}" to orbit...`;
-  window.setTimeout(() => {
-    launchStatus.textContent = "Launch complete. Your one thing is in orbit.";
-  }, 1850);
+  launchBay.classList.add("shake");
+  launchState.phase = "lift";
+}
+
+async function triggerWarp() {
+  launchState.flameOn = false;
+  launchFlash.classList.remove("on");
+  void launchFlash.offsetWidth;
+  launchFlash.classList.add("on");
+  launchBay.classList.remove("shake");
+  launchState.speed = 0.002;
+  launchState.phase = "warp";
+  launchTelemetry.textContent = "// HANDING OFF TO AI...";
+  await wait(1500);
+  launchState.phase = "done";
+  launchState.speed = 0.00024;
+  launchTelemetry.textContent = "// ORBIT ACHIEVED · HANDOFF READY";
+  launchStatus.textContent = "Launch complete. Your one thing is in orbit.";
+  launchState.running = false;
+  await wait(900);
+  launchState.phase = "idle";
+}
+
+function wait(milliseconds) {
+  return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
 }
 
 function buildHandoffPrompt(data) {
