@@ -204,6 +204,33 @@ code {
   animation: star-rush 1.8s linear forwards;
 }
 
+.brief-grid {
+  margin-top: 0.8rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.65rem;
+}
+
+.brief-card {
+  background: #112d43;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.65rem 0.75rem;
+}
+
+.brief-card h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+  color: #a9e3db;
+}
+
+.brief-card p {
+  margin: 0;
+  color: #d3e2ec;
+  font-size: 0.92rem;
+  line-height: 1.32;
+}
+
 @keyframes rocket-launch {
   0% { transform: translateX(-50%) translateY(0) scale(1) rotate(0deg); }
   12% { transform: translateX(-50%) translateY(-12px) scale(1.02) rotate(-2deg); }

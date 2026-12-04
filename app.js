@@ -9,6 +9,10 @@ const payloadName = document.getElementById("payloadName");
 const payloadId = document.getElementById("payloadId");
 const payloadBadge = document.getElementById("payloadBadge");
 const launchBay = document.getElementById("launchBay");
+const briefWhy = document.getElementById("briefWhy");
+const briefOutput = document.getElementById("briefOutput");
+const briefCollab = document.getElementById("briefCollab");
+const briefHuman = document.getElementById("briefHuman");
 
 let launchData = {
   task: "",
@@ -19,6 +23,7 @@ let launchData = {
   doneWhen: "",
   collabTask: "",
   humanTask: "",
+  whyAiFit: "",
 };
 
 const interviewPrompt = `Can you identify one thing I can hand off to AI today, one thing I can work with AI on together, and one thing today only I can do as a human?
@@ -52,7 +57,8 @@ JSON schema:
   "constraints": ["string"],
   "doneWhen": "string",
   "collabTask": "string",
-  "humanTask": "string"
+  "humanTask": "string",
+  "whyAiFit": "string (optional)"
 }
 
 Rules:
@@ -98,7 +104,7 @@ document.getElementById("downloadPrompt").addEventListener("click", () => {
 });
 
 document.getElementById("downloadCard").addEventListener("click", () => {
-  renderOneThingCard(launchData.task);
+  renderOneThingCard(launchData);
   downloadCanvas("one-thing-card.png");
 });
 
@@ -131,6 +137,7 @@ function hydrateFromCode(data) {
     doneWhen: data.doneWhen || "",
     collabTask: data.collabTask || "",
     humanTask: data.humanTask || "",
+    whyAiFit: data.whyAiFit || "",
   };
   taskInput.value = launchData.task;
   refreshPayloadVisuals();
@@ -143,6 +150,26 @@ function refreshPayloadVisuals() {
   payloadBadge.textContent = payload.symbol;
   payloadBadge.style.borderColor = payload.color;
   payloadBadge.style.boxShadow = `0 0 0 2px ${payload.shadow}`;
+  renderMissionBrief();
+}
+
+function renderMissionBrief() {
+  const task = launchData.task || "your selected task";
+  const context = launchData.context || "";
+  const output = launchData.outputFormat || "a clear first draft";
+  const doneWhen = launchData.doneWhen || "you can review and use it immediately";
+
+  briefWhy.textContent =
+    launchData.whyAiFit ||
+    (context
+      ? `Because ${task} is repeatable and context-rich, AI can handle the first pass faster while keeping your intent.`
+      : `Because ${task} is a bounded task, AI can produce a strong first draft quickly for you to refine.`);
+
+  briefOutput.textContent = `AI should produce ${output}. Success looks like: ${doneWhen}.`;
+  briefCollab.textContent =
+    launchData.collabTask || "You and AI refine the draft together before final delivery.";
+  briefHuman.textContent =
+    launchData.humanTask || "You keep judgment, stakeholder alignment, and final decision quality.";
 }
 
 function buildPayloadIdentity(task) {
@@ -208,11 +235,12 @@ ${data.humanTask || "(not specified)"}
 Return the output now.`;
 }
 
-function renderOneThingCard(task) {
+function renderOneThingCard(data) {
   const canvas = document.getElementById("cardCanvas");
   const ctx = canvas.getContext("2d");
   const width = canvas.width;
   const height = canvas.height;
+  const task = data.task || "My one thing";
   const payload = buildPayloadIdentity(task);
 
   ctx.clearRect(0, 0, width, height);
@@ -238,11 +266,26 @@ function renderOneThingCard(task) {
 
   ctx.fillStyle = "#f3fbff";
   ctx.font = "700 76px Segoe UI";
-  wrapText(ctx, task || "My one thing", 70, 300, width - 140, 86);
+  const nextY = wrapText(ctx, task, 70, 300, width - 140, 86);
 
   ctx.fillStyle = "#a9c7d9";
-  ctx.font = "500 28px Segoe UI";
-  ctx.fillText("Handing this one task to AI today.", 70, 900);
+  ctx.font = "600 30px Segoe UI";
+  let y = nextY + 28;
+  y = drawCardLine(ctx, "Why AI fit", data.whyAiFit || briefWhy.textContent, y, width);
+  y = drawCardLine(ctx, "AI delivers", briefOutput.textContent, y, width);
+  y = drawCardLine(ctx, "Human focus", briefHuman.textContent, y, width);
+
+  ctx.font = "500 24px Segoe UI";
+  ctx.fillText("Handing this one task to AI today.", 70, Math.min(960, y + 40));
+}
+
+function drawCardLine(ctx, label, value, y, width) {
+  ctx.fillStyle = "#56d7c6";
+  ctx.font = "700 24px Segoe UI";
+  ctx.fillText(`${label}:`, 70, y);
+  ctx.fillStyle = "#d2e1eb";
+  ctx.font = "500 24px Segoe UI";
+  return wrapText(ctx, value, 250, y, width - 320, 30) + 10;
 }
 
 function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
