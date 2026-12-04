@@ -3,6 +3,10 @@ const launchCodeInput = document.getElementById("launchCode");
 const copyStatus = document.getElementById("copyStatus");
 const decodeStatus = document.getElementById("decodeStatus");
 const launchStatus = document.getElementById("launchStatus");
+const rundownPanel = document.getElementById("rundownPanel");
+const rundownHandoff = document.getElementById("rundownHandoff");
+const rundownCollab = document.getElementById("rundownCollab");
+const rundownHuman = document.getElementById("rundownHuman");
 
 const taskInput = document.getElementById("task");
 const payloadName = document.getElementById("payloadName");
@@ -80,6 +84,7 @@ document.getElementById("decodeCode").addEventListener("click", () => {
     hydrateFromCode(parsed);
     decodeStatus.textContent = "Launch code decoded.";
     launchStatus.textContent = "Payload loaded and ready for launch.";
+    renderQuickRundown();
   } catch (error) {
     decodeStatus.textContent = error.message;
   }
@@ -170,6 +175,15 @@ function renderMissionBrief() {
     launchData.collabTask || "You and AI refine the draft together before final delivery.";
   briefHuman.textContent =
     launchData.humanTask || "You keep judgment, stakeholder alignment, and final decision quality.";
+}
+
+function renderQuickRundown() {
+  rundownHandoff.textContent = launchData.task || "Not provided in launch code.";
+  rundownCollab.textContent =
+    launchData.collabTask || "Not provided in launch code. Add this to improve the handoff.";
+  rundownHuman.textContent =
+    launchData.humanTask || "Not provided in launch code. Add this to keep clear human ownership.";
+  rundownPanel.hidden = false;
 }
 
 function buildPayloadIdentity(task) {
