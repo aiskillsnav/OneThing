@@ -5,6 +5,6 @@
 window.OT_CONFIG = {
   saveUrl: "",          // POST: "OneThing - Save launch" flow URL
   listUrl: "",          // GET:  "OneThing - List launches" flow URL
-  showDemoWhenEmpty: true,
+  showDemoWhenEmpty: false,
   refreshSeconds: 30
 };
