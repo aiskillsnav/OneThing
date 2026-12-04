@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>The One Thing Galaxy</title>
+<script src="assets/config.js"></script>
+<script src="assets/store.js"></script>
+<style>
+:root{--bg:#04050d;--fg:#eef1ff;--muted:#9aa3c7;--accent:#ffb347;--accent2:#7cf3ff;--card:rgba(14,18,42,.78);--line:rgba(124,243,255,.22)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;inset-block-start:18px;inset-inline-start:20px;z-index:3;max-width:340px}
+.hud h1{margin:0;font-size:1.15rem;letter-spacing:.18em}
+.hud h1 span{color:var(--accent)}
+.stats{display:flex;gap:10px;margin-top:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:92px;backdrop-filter:blur(6px)}
+.stat b{display:block;font-size:1.4rem;color:var(--accent)}
+.stat span{font-size:.68rem;color:var(--muted);letter-spacing:.06em}
+.legend{position:fixed;inset-block-end:18px;inset-inline-start:20px;z-index:3;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.78rem;backdrop-filter:blur(6px)}
+.legend div{display:flex;align-items:center;gap:8px;margin:3px 0;color:var(--muted)}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.cta{position:fixed;inset-block-start:18px;inset-inline-end:20px;z-index:3;text-decoration:none;font-weight:700;letter-spacing:.05em;border-radius:999px;padding:11px 20px;background:linear-gradient(90deg,#ff7a18,#ffb347);color:#1a0d00;box-shadow:0 0 24px rgba(255,140,40,.5)}
+.mode{position:fixed;inset-block-end:18px;inset-inline-end:20px;z-index:3;font-family:Consolas,monospace;font-size:.7rem;color:var(--muted);letter-spacing:.12em}
+#tip{position:fixed;z-index:4;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.8rem;max-width:260px;opacity:0;transition:opacity .15s;backdrop-filter:blur(6px)}
+#tip b{display:block;margin-bottom:4px}
+#tip small{color:var(--muted)}
+#toast{position:fixed;inset-inline:0;inset-block-start:42%;text-align:center;z-index:5;font-size:clamp(1.2rem,3vw,2rem);font-weight:800;letter-spacing:.08em;text-shadow:0 0 30px var(--accent);opacity:0;transition:opacity .8s;pointer-events:none}
+@media (max-width:640px){.legend{display:none}.stats{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+ <h1>THE ONE THING <span>GALAXY</span></h1>
+ <div class="stats">
+  <div class="stat"><b id="sH">0</b><span>HOURS RETURNED / YR</span></div>
+  <div class="stat"><b id="sD">0</b><span>WORKDAYS RECLAIMED</span></div>
+  <div class="stat"><b id="sR">0</b><span>ROCKETS IN ORBIT</span></div>
+ </div>
+</div>
+<a class="cta" href="index.html">&#128640; Launch yours</a>
+<div class="legend" id="legend"></div>
+<div class="mode" id="mode"></div>
+<div id="tip"></div>
+<div id="toast"></div>
+<script>
+(function(){
+const COLORS={Summarize:"#7cf3ff",Draft:"#ffb347",Analyze:"#b38cff",Plan:"#7dffb0",Automate:"#ff7aa8",Other:"#c7cbe0"};
+const cv=document.getElementById("c"),cx=cv.getContext("2d");let W=0,H=0,DPR=1;
+function size(){DPR=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
+size();addEventListener("resize",size);
+const stars=Array.from({length:320},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.2,p:Math.random()*6}));
+function hash(s,k){let h=2166136261^k;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return ((h>>>0)%10000)/10000}
+let rockets=[],total=0,newId=new URLSearchParams(location.search).get("new"),arrival=null,shown={sH:0,sD:0,sR:0},mouse={x:-99,y:-99};
+function geometry(){const m=Math.min(W,H);const sunR=Math.min(26+Math.sqrt(total)*2.2,m*.12);const inner=sunR+48,outer=m*.47;const gap=(outer-inner)/(OT.CATS.length-1||1);return{sunR,inner,gap}}
+function build(list){
+ total=list.reduce((a,r)=>a+(r.hoursPerYear||0),0);
+ rockets=list.map(r=>{const ci=Math.max(OT.CATS.indexOf(r.category),0);return{r,ci,a0:hash(r.id,1)*Math.PI*2,sp:(0.00012+hash(r.id,2)*0.00012)/Math.sqrt(ci+1),j:(hash(r.id,3)-.5)*.6,s:.55+Math.min(r.hoursPerYear||0,80)/80*.75,col:COLORS[r.category]||COLORS.Other}});
+ const lg=document.getElementById("legend");lg.innerHTML="";
+ for(const c of OT.CATS){const n=list.filter(r=>r.category===c).length;const d=document.createElement("div");d.innerHTML='<i style="background:'+COLORS[c]+'"></i>';d.appendChild(document.createTextNode(c+" \u00b7 "+n));lg.appendChild(d)}
+ tween("sH",total,0);tween("sD",total/8,1);tween("sR",list.length,0);
+ if(newId&&!arrival){const k=rockets.find(x=>x.r.id===newId);if(k){arrival={k,t0:performance.now()};}}
+}
+function tween(id,to,dec){const el=document.getElementById(id),from=shown[id],st=performance.now();shown[id]=to;(function f(n){const k=Math.min((n-st)/1600,1),e=1-Math.pow(1-k,3);el.textContent=(from+(to-from)*e).toLocaleString(undefined,{maximumFractionDigits:dec,minimumFractionDigits:dec});if(k<1)requestAnimationFrame(f)})(st)}
+function orbitPos(k,t,g){const rad=g.inner+k.ci*g.gap+k.j*g.gap;const a=k.a0+k.sp*t;return{x:W/2+Math.cos(a)*rad,y:H/2+Math.sin(a)*rad*.62,a}}
+function rocket(x,y,ang,s,col,flame){cx.save();cx.translate(x,y);cx.rotate(ang);cx.scale(s,s);
+ if(flame){cx.fillStyle="rgba(255,170,60,"+(.6+Math.random()*.4)+")";cx.beginPath();cx.moveTo(-6,-3);cx.lineTo(-14-Math.random()*8,0);cx.lineTo(-6,3);cx.fill()}
+ cx.fillStyle="#eef1ff";cx.beginPath();cx.moveTo(12,0);cx.quadraticCurveTo(4,-6,-6,-4);cx.lineTo(-6,4);cx.quadraticCurveTo(4,6,12,0);cx.fill();
+ cx.fillStyle=col;cx.beginPath();cx.moveTo(-2,-4);cx.lineTo(-8,-8);cx.lineTo(-6,-3);cx.fill();cx.beginPath();cx.moveTo(-2,4);cx.lineTo(-8,8);cx.lineTo(-6,3);cx.fill();
+ cx.beginPath();cx.arc(3,0,1.8,0,7);cx.fill();cx.restore()}
+let hover=null;
+function frame(t){
+ cx.fillStyle="#04050d";cx.fillRect(0,0,W,H);
+ for(const s of stars){cx.globalAlpha=.35+.65*Math.abs(Math.sin(t/1400+s.p));cx.fillStyle="#dfe6ff";cx.fillRect(s.x*W,s.y*H,s.r,s.r)}cx.globalAlpha=1;
+ const g=geometry();
+ cx.lineWidth=1;for(let i=0;i<OT.CATS.length;i++){cx.strokeStyle="rgba(124,243,255,.08)";cx.beginPath();cx.ellipse(W/2,H/2,g.inner+i*g.gap,(g.inner+i*g.gap)*.62,0,0,7);cx.stroke()}
+ const pulse=1+Math.sin(t/700)*.04,R=g.sunR*pulse;
+ const gl=cx.createRadialGradient(W/2,H/2,R*.2,W/2,H/2,R*3.2);gl.addColorStop(0,"rgba(255,220,140,.9)");gl.addColorStop(.3,"rgba(255,150,50,.35)");gl.addColorStop(1,"rgba(255,120,30,0)");
+ cx.fillStyle=gl;cx.beginPath();cx.arc(W/2,H/2,R*3.2,0,7);cx.fill();
+ const core=cx.createRadialGradient(W/2-R*.3,H/2-R*.3,R*.1,W/2,H/2,R);core.addColorStop(0,"#fffbe8");core.addColorStop(.6,"#ffc15e");core.addColorStop(1,"#ff8a2a");
+ cx.fillStyle=core;cx.beginPath();cx.arc(W/2,H/2,R,0,7);cx.fill();
+ cx.fillStyle="#2a1400";cx.textAlign="center";cx.font="800 "+Math.max(11,R*.42)+"px Segoe UI, sans-serif";cx.fillText(Math.round(total).toLocaleString(),W/2,H/2+R*.08);
+ cx.font="600 "+Math.max(8,R*.17)+"px Segoe UI, sans-serif";cx.fillText("HOURS BACK",W/2,H/2+R*.42);
+ hover=null;let best=16;
+ for(const k of rockets){
+  let p=orbitPos(k,t,g),ang=p.a+Math.PI/2,flame=false;
+  if(arrival&&arrival.k===k){const e=Math.min((t-arrival.t0)/2800,1),q=1-Math.pow(1-e,3),sx=W/2,sy=H+40;
+   const x=sx+(p.x-sx)*q,y=sy+(p.y-sy)*q-Math.sin(q*Math.PI)*H*.15;ang=Math.atan2(y-(k.ly??y+1),x-(k.lx??x));k.lx=x;k.ly=y;p={x,y};flame=e<1;
+   if(e>=1&&!arrival.done){arrival.done=true;arrival.ring=t;const ts=document.getElementById("toast");ts.textContent="\u2728 Welcome to orbit, "+(k.r.name||"pilot")+"!";ts.style.opacity=1;setTimeout(()=>ts.style.opacity=0,3200)}
+   if(arrival.ring){const rr=(t-arrival.ring)/12;if(rr<80){cx.strokeStyle="rgba(255,179,71,"+(1-rr/80)+")";cx.lineWidth=2;cx.beginPath();cx.arc(p.x,p.y,rr,0,7);cx.stroke()}}
+  } else {
+   for(let i=1;i<=10;i++){const q=orbitPos({...k,a0:k.a0-i*.035},t,g);cx.fillStyle=k.col;cx.globalAlpha=(11-i)/40;cx.beginPath();cx.arc(q.x,q.y,1.6*k.s,0,7);cx.fill()}cx.globalAlpha=1}
+  rocket(p.x,p.y,ang,k.s*1.25,k.col,flame);
+  const d=Math.hypot(p.x-mouse.x,p.y-mouse.y);if(d<best){best=d;hover={k,p}}
+ }
+ const tip=document.getElementById("tip");
+ if(hover){const r=hover.k.r;tip.innerHTML="";const b=document.createElement("b");b.textContent=r.title;tip.appendChild(b);
+  const sm=document.createElement("small");sm.textContent=r.category+" \u00b7 +"+r.hoursPerYear+" hrs/yr"+(r.name?" \u00b7 "+r.name:"")+(r.demo?" \u00b7 demo":"");tip.appendChild(sm);
+  tip.style.left=Math.min(hover.p.x+14,W-270)+"px";tip.style.top=(hover.p.y+14)+"px";tip.style.opacity=1}else tip.style.opacity=0;
+ requestAnimationFrame(frame)}
+addEventListener("mousemove",e=>{mouse.x=e.clientX;mouse.y=e.clientY});
+async function load(){const {launches,remote}=await OT.list();build(launches);
+ const demo=launches.some(r=>r.demo);document.getElementById("mode").textContent=(remote?"SHARED GALAXY \u00b7 LIVE":"LOCAL MODE \u00b7 THIS BROWSER ONLY")+(demo?" \u00b7 DEMO ROCKETS":"")}
+load();requestAnimationFrame(frame);
+const sec=(window.OT_CONFIG||{}).refreshSeconds||30;if(OT.mode()==="shared")setInterval(load,sec*1000);
+})();
+</script>
+</body>
+</html>

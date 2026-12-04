@@ -1,117 +1,202 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Launchpad Handoff</title>
-    <meta
-      name="description"
-      content="Turn one task into a clean AI handoff card with a positive launch experience."
-    />
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <main class="shell">
-      <header class="hero">
-        <p class="eyebrow">Mission Control</p>
-        <h1>Launch one task to AI today.</h1>
-        <p class="subtitle">
-          Use a quick interview prompt, paste your launch code, and export a handoff card.
-        </p>
-      </header>
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>One Thing Launchpad</title>
+<style>
+:root{--bg:#05060f;--fg:#eef1ff;--muted:#9aa3c7;--accent:#ffb347;--accent2:#7cf3ff;--card:rgba(18,22,48,.82);--line:rgba(124,243,255,.25);--good:#7dffb0}
+@media (prefers-color-scheme: dark){:root{--bg:#05060f;--fg:#eef1ff}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden}
+canvas#sky{position:fixed;inset:0;width:100%;height:100%}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+.shake{animation:shake .08s infinite}
+@keyframes shake{0%{transform:translate(1px,-1px)}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,2px)}75%{transform:translate(-1px,-2px)}100%{transform:translate(0,0)}}
+#panel{position:relative;z-index:3;width:min(560px,92vw);padding:28px;border:1px solid var(--line);border-radius:18px;background:var(--card);backdrop-filter:blur(8px);text-align:center;transition:opacity .6s,transform .6s}
+#panel.gone{opacity:0;transform:translateY(30px) scale(.96);pointer-events:none}
+h1{margin:0 0 4px;font-size:1.7rem;letter-spacing:.06em}
+h1 span{color:var(--accent)}
+p.sub{margin:0 0 18px;color:var(--muted)}
+textarea{width:100%;height:92px;resize:none;background:rgba(0,0,0,.45);color:var(--accent2);border:1px solid var(--line);border-radius:10px;padding:10px;font-family:Consolas,monospace;font-size:.78rem}
+.row{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+button{cursor:pointer;border:0;border-radius:999px;padding:12px 22px;font-weight:700;font-size:.95rem;letter-spacing:.05em}
+.go{background:linear-gradient(90deg,#ff7a18,#ffb347);color:#1a0d00;box-shadow:0 0 24px rgba(255,140,40,.55)}
+.go:hover{box-shadow:0 0 40px rgba(255,160,60,.9)}
+.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+#err{color:#ff8a8a;min-height:1.2em;margin-top:8px;font-size:.85rem}
+#count{position:fixed;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;font-size:min(34vw,300px);font-weight:900;color:var(--fg);text-shadow:0 0 40px var(--accent);opacity:0}
+#count.pop{animation:pop .9s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(2.2)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.6)}}
+#status{position:fixed;inset-block-start:22px;inset-inline:0;text-align:center;z-index:5;font-family:Consolas,monospace;color:var(--accent2);letter-spacing:.2em;font-size:.85rem;opacity:0;transition:opacity .4s}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;z-index:6;pointer-events:none}
+#flash.on{animation:flash 1s ease-out}
+@keyframes flash{0%{opacity:.9}100%{opacity:0}}
+#mission{position:fixed;inset:0;z-index:4;display:grid;place-items:center;overflow:auto;padding:24px;opacity:0;pointer-events:none;transition:opacity 1s}
+#mission.on{opacity:1;pointer-events:auto}
+.card{width:min(760px,94vw);border:1px solid var(--line);border-radius:20px;background:var(--card);padding:26px;backdrop-filter:blur(10px);box-shadow:0 0 60px rgba(124,243,255,.12)}
+.badge{display:inline-block;font-family:Consolas,monospace;font-size:.75rem;letter-spacing:.2em;color:var(--good);border:1px solid var(--good);border-radius:999px;padding:4px 12px}
+.card h2{margin:12px 0 4px;font-size:1.45rem}
+.card .ctx{color:var(--muted);margin:0 0 18px}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 6px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;background:rgba(0,0,0,.3)}
+.stat b{display:block;font-size:2rem;color:var(--accent)}
+.stat span{color:var(--muted);font-size:.8rem}
+.cad{display:flex;gap:6px;justify-content:center;margin:10px 0 4px;flex-wrap:wrap}
+.cad button{padding:6px 14px;font-size:.8rem;background:transparent;color:var(--muted);border:1px solid var(--line)}
+.cad button.sel{background:var(--accent2);color:#001a1f;border-color:var(--accent2)}
+.note{color:var(--muted);font-size:.75rem;text-align:center;margin:4px 0 16px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.trio div{border-radius:12px;padding:12px;background:rgba(0,0,0,.3);border-inline-start:4px solid var(--accent)}
+.trio div:nth-child(2){border-color:var(--accent2)}.trio div:nth-child(3){border-color:var(--good)}
+.trio small{display:block;color:var(--muted);letter-spacing:.12em;font-size:.68rem;margin-bottom:4px}
+pre{white-space:pre-wrap;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:.78rem;max-height:200px;overflow:auto;text-align:start}
+.join{margin-top:16px;border:1px dashed var(--line);border-radius:14px;padding:14px;text-align:start}
+.join h3{margin:0 0 8px;font-size:1rem;color:var(--accent2)}
+.join .f{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.join input,.join select{width:100%;background:rgba(0,0,0,.45);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:.85rem}
+.join label.ok{display:flex;gap:8px;align-items:flex-start;color:var(--muted);font-size:.78rem;margin:10px 0}
+.navlink{position:fixed;inset-block-start:16px;inset-inline-end:18px;z-index:7;color:var(--accent2);text-decoration:none;font-family:Consolas,monospace;font-size:.8rem;letter-spacing:.15em;border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:rgba(5,6,15,.6)}
+@media (max-width:640px){.join .f{grid-template-columns:1fr}}
+@media (max-width:640px){.big,.trio{grid-template-columns:1fr}}
+</style>
+<script src="assets/config.js"></script>
+<script src="assets/store.js"></script>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<a class="navlink" href="galaxy.html">&#129680; VIEW THE GALAXY</a>
+<div id="stage">
+ <div id="panel">
+  <h1>ONE THING <span>LAUNCHPAD</span></h1>
+  <p class="sub">Paste your launch code. Hand it off. Get your time back.</p>
+  <textarea id="code" spellcheck="false" placeholder="LC1|..."></textarea>
+  <div id="err"></div>
+  <div class="row"><button class="go" id="launch">&#128640; IGNITE</button><button class="ghost" id="demo">Load demo code</button></div>
+ </div>
+</div>
+<div id="status"></div>
+<div id="count"></div>
+<div id="flash"></div>
+<div id="mission"><div class="card">
+ <span class="badge">&#9679; ORBIT ACHIEVED &middot; HANDOFF READY</span>
+ <h2 id="mTask"></h2><p class="ctx" id="mCtx"></p>
+ <div class="big">
+  <div class="stat"><b id="sMin">0</b><span>minutes back per handoff</span></div>
+  <div class="stat"><b id="sHrs">0</b><span>hours returned per year</span></div>
+  <div class="stat"><b id="sDays">0</b><span>workdays reclaimed</span></div>
+ </div>
+ <div class="cad" id="cad"></div>
+ <p class="note" id="assume"></p>
+ <div class="trio">
+  <div><small>&#128640; HAND OFF</small><span id="tA"></span></div>
+  <div><small>&#129309; CO-CREATE</small><span id="tB"></span></div>
+  <div><small>&#10024; ONLY YOU</small><span id="tC"></span></div>
+ </div>
+ <pre id="prompt"></pre>
+ <div class="join" id="joinBox">
+  <h3>&#129680; Add your rocket to the One Thing galaxy</h3>
+  <div class="f">
+   <input id="jTitle" maxlength="60" aria-label="Short title">
+   <select id="jCat" aria-label="Category"></select>
+   <input id="jName" maxlength="40" placeholder="First name (optional)" aria-label="Display name">
+  </div>
+  <label class="ok"><input type="checkbox" id="jOk"> Share only this short title, the category, your first name (if added) and the time saved. Nothing else from your launch code is shared. Don't include confidential details.</label>
+  <div class="row" style="margin-top:0"><button class="go" id="join">&#128640; Join the galaxy</button></div>
+ </div>
+ <div class="row"><button class="go" id="copy">Copy handoff prompt</button><button class="ghost" id="again">New launch</button></div>
+</div></div>
+<script>
+const DEMO="LC1|eyJ0YXNrIjoiU3VtbWFyaXplIGN1c3RvbWVyIHN1cnZleSBmZWVkYmFjayBpbnRvIHRoZSB0b3AgNSB0aGVtZXMiLCJjb250ZXh0IjoiUXVhcnRlcmx5IHRlYW0gcmV2aWV3OyBsZWFkZXJzIHdhbnQgd2hhdCBjdXN0b21lcnMgYXJlIHNheWluZywgZmFzdCIsImlucHV0cyI6WyJTdXJ2ZXkgZXhwb3J0IChDU1Ygb2Ygb3Blbi10ZXh0IHJlc3BvbnNlcykiXSwib3V0cHV0Rm9ybWF0IjoiNSBzbGlkZS1yZWFkeSBidWxsZXRzLCBlYWNoIHdpdGggb25lIHN1cHBvcnRpbmcgcXVvdGUiLCJjb25zdHJhaW50cyI6WyJNYXggNSB0aGVtZXMiLCJRdW90ZSBjdXN0b21lcnMgdmVyYmF0aW0sIG5vIG5hbWVzIl0sImRvbmVXaGVuIjoiSSBjYW4gcGFzdGUgaXQgaW50byB0aGUgcmV2aWV3IGRlY2sgd2l0aG91dCBlZGl0cyIsImNvbGxhYlRhc2siOiJDby13cml0ZSB0aGUgcmVjb21tZW5kYXRpb25zIHNsaWRlIiwiaHVtYW5UYXNrIjoiUHJlc2VudCB0aGUgZmluZGluZ3MgYW5kIHRha2UgcXVlc3Rpb25zIiwid2h5QWlGaXQiOiJMYXJnZSB2b2x1bWUgb2YgdGV4dDsgcGF0dGVybi1maW5kaW5nIGlzIGZhc3QsIHJlcGVhdGFibGUgQUkgd29yayIsIm1pbnV0ZXNNYW51YWwiOjkwLCJtaW51dGVzV2l0aEFJIjoyMCwidGltZXNQZXJZZWFyIjoxMn0";
+const $=id=>document.getElementById(id);
+const cv=$("sky"),cx=cv.getContext("2d");let W,H;
+function size(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}
+size();addEventListener("resize",size);
+const stars=Array.from({length:260},()=>({x:Math.random(),y:Math.random(),z:Math.random()*0.9+0.1}));
+let parts=[],phase="idle",speed=0.0002,rocketY=0,rocketV=0,t0=0,flameOn=false;
+function drawRocket(x,y,s){
+ cx.save();cx.translate(x,y);cx.scale(s,s);
+ if(flameOn){const f=40+Math.random()*30+rocketV*6;
+  const g=cx.createLinearGradient(0,40,0,40+f);g.addColorStop(0,"#fff6c8");g.addColorStop(.3,"#ffb347");g.addColorStop(1,"rgba(255,60,0,0)");
+  cx.fillStyle=g;cx.beginPath();cx.moveTo(-14,40);cx.quadraticCurveTo(0,40+f*1.3,14,40);cx.fill();
+  cx.shadowColor="#ff9a2e";cx.shadowBlur=40;}
+ cx.fillStyle="#e9ecf7";cx.beginPath();cx.moveTo(0,-70);cx.bezierCurveTo(26,-40,22,20,18,40);cx.lineTo(-18,40);cx.bezierCurveTo(-22,20,-26,-40,0,-70);cx.fill();
+ cx.shadowBlur=0;cx.fillStyle="#ff6a3d";
+ cx.beginPath();cx.moveTo(-18,10);cx.lineTo(-36,46);cx.lineTo(-16,40);cx.fill();
+ cx.beginPath();cx.moveTo(18,10);cx.lineTo(36,46);cx.lineTo(16,40);cx.fill();
+ cx.beginPath();cx.moveTo(0,-70);cx.bezierCurveTo(10,-58,14,-50,16,-44);cx.lineTo(-16,-44);cx.bezierCurveTo(-14,-50,-10,-58,0,-70);cx.fill();
+ cx.fillStyle="#1b2350";cx.beginPath();cx.arc(0,-18,9,0,7);cx.fill();cx.strokeStyle="#7cf3ff";cx.lineWidth=3;cx.stroke();
+ cx.restore();}
+function frame(ts){
+ cx.fillStyle="rgba(5,6,15,"+(phase==="warp"?0.25:0.6)+")";cx.fillRect(0,0,W,H);
+ for(const s of stars){s.y+=speed*s.z*(phase==="warp"?60:1);if(s.y>1){s.y=0;s.x=Math.random()}
+  const len=phase==="warp"?s.z*60*devicePixelRatio:0;cx.strokeStyle="rgba(220,235,255,"+s.z+")";cx.lineWidth=s.z*2;
+  cx.beginPath();cx.moveTo(s.x*W,s.y*H);cx.lineTo(s.x*W,s.y*H-len-1);cx.stroke();}
+ const sc=Math.min(W,H)/520,rx=W/2,base=H*0.78;
+ if(phase!=="idle"&&phase!=="done"){
+  if(phase==="lift"){rocketV+=0.12;rocketY+=rocketV*devicePixelRatio;if(base-rocketY<-200*sc){phase="warp";warp();}}
+  const ry=base-rocketY;
+  if(flameOn)for(let i=0;i<(phase==="lift"?10:5);i++)parts.push({x:rx+(Math.random()-.5)*30*sc,y:ry+50*sc,vx:(Math.random()-.5)*(phase==="lift"?4:9),vy:Math.random()*3+(phase==="lift"?2:0.5),r:Math.random()*14+8,a:1});
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy*=.97;p.r+=.9;p.a-=.012;
+   cx.fillStyle="rgba("+(p.a>.7?"255,180,90":"180,185,210")+","+Math.max(p.a,0)*.35+")";cx.beginPath();cx.arc(p.x,p.y,p.r*sc,0,7);cx.fill();}
+  parts=parts.filter(p=>p.a>0);
+  if(phase!=="warp")drawRocket(rx,ry,sc*1.3);}
+ requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+function decode(raw){
+ raw=raw.trim().replace(/^#/,"");if(!raw.startsWith("LC1|"))throw "Code must start with LC1|";
+ let b=raw.slice(4).replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";
+ const bytes=Uint8Array.from(atob(b),c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(bytes));}
+const say=(m)=>{$("status").textContent=m;$("status").style.opacity=1};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let D=null,cadence=48;
+async function launch(){
+ try{D=decode($("code").value)}catch(e){$("err").textContent="That code didn't decode. "+e;return}
+ $("err").textContent="";$("panel").classList.add("gone");phase="pad";rocketY=0;rocketV=0;parts=[];
+ const steps=["TASK LOCKED","CONTEXT LOADED","INPUTS ONBOARD","GUARDRAILS ARMED","DONE CRITERIA SET"];
+ for(const s of steps){say("// "+s+" \u2713");await wait(420)}
+ say("// T-MINUS");
+ for(const n of ["3","2","1"]){const c=$("count");c.textContent=n;c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");if(n==="1"){flameOn=true}await wait(900)}
+ say("// LIFTOFF");document.body.classList.add("shake");phase="lift";}
+async function warp(){
+ flameOn=false;$("flash").classList.add("on");document.body.classList.remove("shake");speed=0.002;say("// HANDING OFF TO AI...");
+ await wait(1500);phase="done";speed=0.0002;$("status").style.opacity=0;show();}
+function count(el,to,dec){const st=performance.now();(function f(n){const k=Math.min((n-st)/1400,1),e=1-Math.pow(1-k,3);el.textContent=(to*e).toFixed(dec);if(k<1)requestAnimationFrame(f)})(st)}
+function calc(){
+ const man=D.minutesManual||60,ai=D.minutesWithAI||15,saved=Math.max(man-ai,0),hrs=saved*cadence/60;
+ count($("sMin"),saved,0);count($("sHrs"),hrs,hrs<10?1:0);count($("sDays"),hrs/8,1);
+ $("assume").textContent="Estimate: "+man+" min by hand vs "+ai+" min with AI (prompt + review), \u00d7 "+cadence+" handoffs/yr, 8-hr workday."+(D.minutesManual?"":" (Default times; this code had none.)");}
+function show(){
+ $("mTask").textContent=D.task||"";$("mCtx").textContent=D.context||"";
+ $("tA").textContent=D.task||"";$("tB").textContent=D.collabTask||"";$("tC").textContent=D.humanTask||"";
+ cadence=D.timesPerYear||48;
+ const opts=[["Daily",230],["Weekly",48],["Monthly",12],["Quarterly",4]];const box=$("cad");box.innerHTML="";
+ for(const [l,v] of opts){const b=document.createElement("button");b.textContent=l;if(v===cadence)b.className="sel";
+  b.addEventListener("click",()=>{cadence=v;[...box.children].forEach(x=>x.className="");b.className="sel";calc()});box.appendChild(b);}
+ calc();
+ $("prompt").textContent="Task: "+D.task+"\nContext: "+D.context+"\nInputs: "+(D.inputs||[]).join("; ")+"\nOutput: "+D.outputFormat+"\nConstraints: "+(D.constraints||[]).join("; ")+"\nDone when: "+D.doneWhen+"\n\nAsk me one clarifying question only if something essential is missing; otherwise deliver.";
+ fillJoin();
+ $("mission").classList.add("on");}
 
-      <section class="panel">
-        <h2>1) Copy this interview prompt</h2>
-        <p>
-          Paste this into Copilot Code Cloud. It starts with your exact framing and asks for a
-          compact launch code your app can read.
-        </p>
-        <textarea id="promptText" class="prompt-box" readonly></textarea>
-        <div class="row">
-          <button id="copyPrompt" class="btn primary" type="button">Copy prompt</button>
-          <a
-            class="btn"
-            href="https://copilot.microsoft.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Open Copilot (browser)</a
-          >
-          <span id="copyStatus" class="muted" aria-live="polite"></span>
-        </div>
-      </section>
-
-      <section class="panel">
-        <h2>2) Paste launch code</h2>
-        <p>Expected: <code>LC1|&lt;base64url-json&gt;</code></p>
-        <textarea
-          id="launchCode"
-          class="code-box"
-          placeholder="Paste your launch code here"
-        ></textarea>
-        <div class="row">
-          <button id="decodeCode" class="btn primary" type="button">Decode code</button>
-          <span id="decodeStatus" class="muted" aria-live="polite"></span>
-        </div>
-
-        <div id="rundownPanel" class="rundown" hidden>
-          <h3>Quick rundown of your three things</h3>
-          <p><strong>Hand off to AI today:</strong> <span id="rundownHandoff">—</span></p>
-          <p><strong>Work with AI together:</strong> <span id="rundownCollab">—</span></p>
-          <p><strong>Human-only today:</strong> <span id="rundownHuman">—</span></p>
-        </div>
-      </section>
-
-      <section class="panel">
-        <h2>3) Launch your one thing</h2>
-        <p>When your code is decoded, we turn your one thing into a custom payload and launch it.</p>
-
-        <label>
-          Your one thing to hand off
-          <input id="task" type="text" placeholder="Task title" />
-        </label>
-
-        <div id="launchBay" class="launch-bay">
-          <canvas id="launchSky" class="launch-sky" aria-hidden="true"></canvas>
-          <div id="launchTelemetry" class="launch-telemetry" aria-live="polite"></div>
-          <div id="launchCount" class="launch-count" aria-hidden="true"></div>
-          <div id="launchFlash" class="launch-flash" aria-hidden="true"></div>
-        </div>
-
-        <p class="muted">
-          Payload ID: <strong id="payloadId">OT-0000</strong><br />
-          Payload: <strong id="payloadName">No task loaded yet</strong>
-          <span id="payloadBadge" class="payload-badge-inline">?</span>
-        </p>
-
-        <div class="brief-grid">
-          <article class="brief-card">
-            <h3>Why this fits AI</h3>
-            <p id="briefWhy">Decode a launch code to see why this is a strong handoff target.</p>
-          </article>
-          <article class="brief-card">
-            <h3>What AI should deliver</h3>
-            <p id="briefOutput">You’ll see expected output and done criteria here.</p>
-          </article>
-          <article class="brief-card">
-            <h3>Work with AI together</h3>
-            <p id="briefCollab">This shows your collaborative lane.</p>
-          </article>
-          <article class="brief-card">
-            <h3>Human-only focus</h3>
-            <p id="briefHuman">This shows what stays uniquely human.</p>
-          </article>
-        </div>
-
-        <div class="row">
-          <button id="launchRocket" class="btn primary" type="button">Launch to space</button>
-          <button id="downloadCard" class="btn" type="button">Download one-thing card (PNG)</button>
-          <button id="downloadPrompt" class="btn" type="button">Download handoff prompt (.txt)</button>
-          <span id="launchStatus" class="muted" aria-live="polite"></span>
-        </div>
-      </section>
-    </main>
-
-    <canvas id="cardCanvas" width="1600" height="1000" hidden></canvas>
-    <script src="./app.js"></script>
-  </body>
+let lastHrs=0;
+function fillJoin(){
+ $("jTitle").value=(D.task||"").slice(0,60);
+ const sel=$("jCat");sel.innerHTML="";const g=OT.guessCategory((D.task||"")+" "+(D.outputFormat||""));
+ for(const c of OT.CATS){const o=document.createElement("option");o.textContent=c;if(c===g)o.selected=true;sel.appendChild(o);}
+ $("jOk").checked=false;$("join").textContent="\u{1F680} Join the galaxy";}
+$("join").addEventListener("click",async()=>{
+ if(!$("jOk").checked){$("jOk").parentElement.style.color="#ff8a8a";return}
+ const man=D.minutesManual||60,ai=D.minutesWithAI||15,saved=Math.max(man-ai,0);
+ $("join").textContent="Launching...";
+ const r=await OT.add({title:$("jTitle").value.trim()||"Untitled handoff",category:$("jCat").value,name:$("jName").value.trim(),
+  minutesSaved:saved,timesPerYear:cadence,hoursPerYear:Math.round(saved*cadence/6)/10});
+ location.href="galaxy.html?new="+encodeURIComponent(r.id);});
+$("launch").addEventListener("click",launch);
+$("demo").addEventListener("click",()=>{$("code").value=DEMO});
+$("copy").addEventListener("click",()=>{navigator.clipboard.writeText($("prompt").textContent);$("copy").textContent="Copied \u2713"});
+$("again").addEventListener("click",()=>{$("mission").classList.remove("on");$("panel").classList.remove("gone");phase="idle";$("copy").textContent="Copy handoff prompt"});
+if(location.hash.length>5){$("code").value=decodeURIComponent(location.hash.slice(1))}
+</script>
+</body>
 </html>
