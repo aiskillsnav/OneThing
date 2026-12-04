@@ -1,0 +1,146 @@
+:root {
+  --bg: #071a2a;
+  --panel: #0e2b40;
+  --panel-soft: #16384f;
+  --border: #2e5b73;
+  --text: #f3fbff;
+  --muted: #9fb8c7;
+  --accent: #56d7c6;
+  --accent-2: #a48bff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 20% 20%, #123a52 0%, transparent 36%),
+    radial-gradient(circle at 80% 10%, #33235f 0%, transparent 32%),
+    var(--bg);
+}
+
+.shell {
+  width: min(980px, 94vw);
+  margin: 2rem auto 3rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.hero,
+.panel {
+  background: color-mix(in srgb, var(--panel) 88%, black);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+h1,
+h2 {
+  margin: 0.35rem 0 0.55rem;
+}
+
+h1 {
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+.subtitle,
+p,
+label {
+  color: var(--muted);
+}
+
+.prompt-box,
+.code-box,
+textarea,
+input {
+  width: 100%;
+  margin-top: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-soft);
+  color: var(--text);
+  padding: 0.7rem 0.75rem;
+  font: inherit;
+}
+
+.prompt-box {
+  min-height: 16rem;
+  resize: vertical;
+}
+
+.code-box {
+  min-height: 5.2rem;
+  resize: vertical;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.row {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.btn {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.55rem 0.95rem;
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn.primary {
+  border-color: transparent;
+  color: #04253b;
+  background: linear-gradient(90deg, var(--accent), #8bdff1, var(--accent-2));
+}
+
+.btn:hover {
+  filter: brightness(1.06);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+
+.grid {
+  display: grid;
+  gap: 0.7rem;
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+code {
+  background: #102435;
+  border: 1px solid #28485f;
+  padding: 0.1rem 0.35rem;
+  border-radius: 6px;
+}

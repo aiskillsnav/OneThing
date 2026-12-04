@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Launchpad Handoff</title>
+    <meta
+      name="description"
+      content="Turn one task into a clean AI handoff card with a positive launch experience."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <p class="eyebrow">Mission Control</p>
+        <h1>Launch one task to AI today.</h1>
+        <p class="subtitle">
+          Use a quick interview prompt, paste your launch code, and export a handoff card.
+        </p>
+      </header>
+
+      <section class="panel">
+        <h2>1) Copy this interview prompt</h2>
+        <p>
+          Paste this into Copilot Code Cloud. It starts with your exact framing and asks for a
+          compact launch code your app can read.
+        </p>
+        <textarea id="promptText" class="prompt-box" readonly></textarea>
+        <div class="row">
+          <button id="copyPrompt" class="btn primary" type="button">Copy prompt</button>
+          <span id="copyStatus" class="muted" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>2) Paste launch code</h2>
+        <p>Expected: <code>LC1|&lt;base64url-json&gt;</code></p>
+        <textarea
+          id="launchCode"
+          class="code-box"
+          placeholder="Paste your launch code here"
+        ></textarea>
+        <div class="row">
+          <button id="decodeCode" class="btn primary" type="button">Decode code</button>
+          <span id="decodeStatus" class="muted" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>3) Download your handoff card</h2>
+        <div class="grid">
+          <label>
+            Your name
+            <input id="humanName" type="text" placeholder="Your name" />
+          </label>
+          <label>
+            AI teammate name
+            <input id="aiName" type="text" value="Copilot" />
+          </label>
+          <label>
+            Task to hand off
+            <input id="task" type="text" placeholder="Task title" />
+          </label>
+          <label>
+            Context
+            <textarea id="context" rows="2" placeholder="Why this matters"></textarea>
+          </label>
+          <label>
+            Inputs (one per line)
+            <textarea id="inputs" rows="3" placeholder="Spec&#10;Data&#10;Links"></textarea>
+          </label>
+          <label>
+            Output format
+            <input id="outputFormat" type="text" placeholder="e.g., markdown checklist" />
+          </label>
+          <label>
+            Constraints (one per line)
+            <textarea id="constraints" rows="3" placeholder="Tone&#10;Length&#10;Deadline"></textarea>
+          </label>
+          <label>
+            Definition of done
+            <textarea id="doneWhen" rows="2" placeholder="What 'done' looks like"></textarea>
+          </label>
+          <label>
+            Work with AI together
+            <textarea id="collabTask" rows="2" placeholder="The co-pilot task"></textarea>
+          </label>
+          <label>
+            Human-only task
+            <textarea id="humanTask" rows="2" placeholder="What only you can do"></textarea>
+          </label>
+        </div>
+
+        <div class="row">
+          <button id="downloadCard" class="btn primary" type="button">Download card (PNG)</button>
+          <button id="downloadPrompt" class="btn" type="button">Download handoff prompt (.txt)</button>
+        </div>
+      </section>
+    </main>
+
+    <canvas id="cardCanvas" width="1600" height="1000" hidden></canvas>
+    <script src="./app.js"></script>
+  </body>
+</html>
