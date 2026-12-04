@@ -144,3 +144,78 @@ code {
   padding: 0.1rem 0.35rem;
   border-radius: 6px;
 }
+
+.launch-bay {
+  position: relative;
+  height: 260px;
+  margin-top: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #173651 0%, #0c2238 55%, #091728 100%);
+}
+
+.starfield {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 16% 22%, rgba(255, 255, 255, 0.9) 1px, transparent 2px),
+    radial-gradient(circle at 72% 18%, rgba(255, 255, 255, 0.75) 1px, transparent 2px),
+    radial-gradient(circle at 60% 44%, rgba(255, 255, 255, 0.82) 1px, transparent 2px),
+    radial-gradient(circle at 32% 66%, rgba(255, 255, 255, 0.72) 1px, transparent 2px),
+    radial-gradient(circle at 88% 62%, rgba(255, 255, 255, 0.78) 1px, transparent 2px),
+    radial-gradient(circle at 45% 82%, rgba(255, 255, 255, 0.7) 1px, transparent 2px);
+  opacity: 0.9;
+}
+
+.rocket {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  font-size: 4.1rem;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.45));
+}
+
+.payload-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 126px;
+  width: 58px;
+  height: 58px;
+  margin-left: -29px;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 44, 66, 0.78);
+  font-size: 1.7rem;
+}
+
+.launch-bay.launching .rocket {
+  animation: rocket-launch 1.8s cubic-bezier(0.3, 0.8, 0.2, 1) forwards;
+}
+
+.launch-bay.launching .payload-badge {
+  animation: payload-launch 1.8s cubic-bezier(0.3, 0.8, 0.2, 1) forwards;
+}
+
+.launch-bay.launching .starfield {
+  animation: star-rush 1.8s linear forwards;
+}
+
+@keyframes rocket-launch {
+  0% { transform: translateX(-50%) translateY(0) scale(1) rotate(0deg); }
+  12% { transform: translateX(-50%) translateY(-12px) scale(1.02) rotate(-2deg); }
+  100% { transform: translateX(-46%) translateY(-340px) scale(0.76) rotate(9deg); opacity: 0; }
+}
+
+@keyframes payload-launch {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-308px) scale(0.72); opacity: 0; }
+}
+
+@keyframes star-rush {
+  0% { transform: translateY(0); opacity: 0.9; }
+  100% { transform: translateY(26px); opacity: 1; }
+}

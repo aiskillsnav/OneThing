@@ -48,53 +48,30 @@
       </section>
 
       <section class="panel">
-        <h2>3) Download your handoff card</h2>
-        <div class="grid">
-          <label>
-            Your name
-            <input id="humanName" type="text" placeholder="Your name" />
-          </label>
-          <label>
-            AI teammate name
-            <input id="aiName" type="text" value="Copilot" />
-          </label>
-          <label>
-            Task to hand off
-            <input id="task" type="text" placeholder="Task title" />
-          </label>
-          <label>
-            Context
-            <textarea id="context" rows="2" placeholder="Why this matters"></textarea>
-          </label>
-          <label>
-            Inputs (one per line)
-            <textarea id="inputs" rows="3" placeholder="Spec&#10;Data&#10;Links"></textarea>
-          </label>
-          <label>
-            Output format
-            <input id="outputFormat" type="text" placeholder="e.g., markdown checklist" />
-          </label>
-          <label>
-            Constraints (one per line)
-            <textarea id="constraints" rows="3" placeholder="Tone&#10;Length&#10;Deadline"></textarea>
-          </label>
-          <label>
-            Definition of done
-            <textarea id="doneWhen" rows="2" placeholder="What 'done' looks like"></textarea>
-          </label>
-          <label>
-            Work with AI together
-            <textarea id="collabTask" rows="2" placeholder="The co-pilot task"></textarea>
-          </label>
-          <label>
-            Human-only task
-            <textarea id="humanTask" rows="2" placeholder="What only you can do"></textarea>
-          </label>
+        <h2>3) Launch your one thing</h2>
+        <p>When your code is decoded, we turn your one thing into a custom payload and launch it.</p>
+
+        <label>
+          Your one thing to hand off
+          <input id="task" type="text" placeholder="Task title" />
+        </label>
+
+        <div id="launchBay" class="launch-bay">
+          <div class="starfield" aria-hidden="true"></div>
+          <div id="payloadBadge" class="payload-badge">?</div>
+          <div id="rocket" class="rocket" aria-hidden="true">🚀</div>
         </div>
 
+        <p class="muted">
+          Payload ID: <strong id="payloadId">OT-0000</strong><br />
+          Payload: <strong id="payloadName">No task loaded yet</strong>
+        </p>
+
         <div class="row">
-          <button id="downloadCard" class="btn primary" type="button">Download card (PNG)</button>
+          <button id="launchRocket" class="btn primary" type="button">Launch to space</button>
+          <button id="downloadCard" class="btn" type="button">Download one-thing card (PNG)</button>
           <button id="downloadPrompt" class="btn" type="button">Download handoff prompt (.txt)</button>
+          <span id="launchStatus" class="muted" aria-live="polite"></span>
         </div>
       </section>
     </main>

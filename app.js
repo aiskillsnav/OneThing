@@ -2,18 +2,23 @@ const promptText = document.getElementById("promptText");
 const launchCodeInput = document.getElementById("launchCode");
 const copyStatus = document.getElementById("copyStatus");
 const decodeStatus = document.getElementById("decodeStatus");
+const launchStatus = document.getElementById("launchStatus");
 
-const fields = {
-  humanName: document.getElementById("humanName"),
-  aiName: document.getElementById("aiName"),
-  task: document.getElementById("task"),
-  context: document.getElementById("context"),
-  inputs: document.getElementById("inputs"),
-  outputFormat: document.getElementById("outputFormat"),
-  constraints: document.getElementById("constraints"),
-  doneWhen: document.getElementById("doneWhen"),
-  collabTask: document.getElementById("collabTask"),
-  humanTask: document.getElementById("humanTask"),
+const taskInput = document.getElementById("task");
+const payloadName = document.getElementById("payloadName");
+const payloadId = document.getElementById("payloadId");
+const payloadBadge = document.getElementById("payloadBadge");
+const launchBay = document.getElementById("launchBay");
+
+let launchData = {
+  task: "",
+  context: "",
+  inputs: [],
+  outputFormat: "",
+  constraints: [],
+  doneWhen: "",
+  collabTask: "",
+  humanTask: "",
 };
 
 const interviewPrompt = `Can you identify one thing I can hand off to AI today, one thing I can work with AI on together, and one thing today only I can do as a human?
@@ -56,6 +61,7 @@ Rules:
 - Keep all fields concise and practical.`;
 
 promptText.value = interviewPrompt;
+refreshPayloadVisuals();
 
 document.getElementById("copyPrompt").addEventListener("click", async () => {
   await navigator.clipboard.writeText(interviewPrompt);
@@ -65,22 +71,35 @@ document.getElementById("copyPrompt").addEventListener("click", async () => {
 document.getElementById("decodeCode").addEventListener("click", () => {
   try {
     const parsed = decodeLaunchCode(launchCodeInput.value.trim());
-    hydrateForm(parsed);
+    hydrateFromCode(parsed);
     decodeStatus.textContent = "Launch code decoded.";
+    launchStatus.textContent = "Payload loaded and ready for launch.";
   } catch (error) {
     decodeStatus.textContent = error.message;
   }
 });
 
+taskInput.addEventListener("input", () => {
+  launchData.task = taskInput.value.trim();
+  refreshPayloadVisuals();
+});
+
+document.getElementById("launchRocket").addEventListener("click", () => {
+  if (!launchData.task) {
+    launchStatus.textContent = "Add your one thing first, then launch.";
+    return;
+  }
+  playLaunchAnimation();
+});
+
 document.getElementById("downloadPrompt").addEventListener("click", () => {
-  const prompt = buildHandoffPrompt(readForm());
+  const prompt = buildHandoffPrompt(launchData);
   downloadText(prompt, "ai-handoff-prompt.txt");
 });
 
 document.getElementById("downloadCard").addEventListener("click", () => {
-  const data = readForm();
-  renderCard(data);
-  downloadCanvas("handoff-card.png");
+  renderOneThingCard(launchData.task);
+  downloadCanvas("one-thing-card.png");
 });
 
 function decodeLaunchCode(input) {
@@ -102,37 +121,61 @@ function decodeLaunchCode(input) {
   return parsed;
 }
 
-function hydrateForm(data) {
-  fields.task.value = data.task || "";
-  fields.context.value = data.context || "";
-  fields.outputFormat.value = data.outputFormat || "";
-  fields.doneWhen.value = data.doneWhen || "";
-  fields.collabTask.value = data.collabTask || "";
-  fields.humanTask.value = data.humanTask || "";
-  fields.inputs.value = (data.inputs || []).join("\n");
-  fields.constraints.value = (data.constraints || []).join("\n");
+function hydrateFromCode(data) {
+  launchData = {
+    task: data.task || "",
+    context: data.context || "",
+    inputs: Array.isArray(data.inputs) ? data.inputs : [],
+    outputFormat: data.outputFormat || "",
+    constraints: Array.isArray(data.constraints) ? data.constraints : [],
+    doneWhen: data.doneWhen || "",
+    collabTask: data.collabTask || "",
+    humanTask: data.humanTask || "",
+  };
+  taskInput.value = launchData.task;
+  refreshPayloadVisuals();
 }
 
-function readForm() {
+function refreshPayloadVisuals() {
+  const payload = buildPayloadIdentity(launchData.task);
+  payloadName.textContent = launchData.task || "No task loaded yet";
+  payloadId.textContent = payload.id;
+  payloadBadge.textContent = payload.symbol;
+  payloadBadge.style.borderColor = payload.color;
+  payloadBadge.style.boxShadow = `0 0 0 2px ${payload.shadow}`;
+}
+
+function buildPayloadIdentity(task) {
+  const seed = task || "one thing";
+  const hash = hashString(seed);
+  const symbols = ["🧠", "🛠️", "⚡", "📊", "🎯", "🧩", "🛰️", "📝", "🔍", "💡"];
+  const symbol = symbols[hash % symbols.length];
+  const number = String(hash % 10000).padStart(4, "0");
+  const hue = hash % 360;
   return {
-    humanName: fields.humanName.value.trim() || "Human",
-    aiName: fields.aiName.value.trim() || "Copilot",
-    task: fields.task.value.trim(),
-    context: fields.context.value.trim(),
-    inputs: splitLines(fields.inputs.value),
-    outputFormat: fields.outputFormat.value.trim(),
-    constraints: splitLines(fields.constraints.value),
-    doneWhen: fields.doneWhen.value.trim(),
-    collabTask: fields.collabTask.value.trim(),
-    humanTask: fields.humanTask.value.trim(),
+    id: `OT-${number}`,
+    symbol,
+    color: `hsl(${hue} 80% 75%)`,
+    shadow: `hsl(${hue} 70% 55% / 0.45)`,
   };
 }
 
-function splitLines(value) {
-  return value
-    .split("\n")
-    .map((item) => item.trim())
-    .filter(Boolean);
+function hashString(value) {
+  let hash = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    hash = (hash * 31 + value.charCodeAt(index)) >>> 0;
+  }
+  return hash;
+}
+
+function playLaunchAnimation() {
+  launchBay.classList.remove("launching");
+  void launchBay.offsetWidth;
+  launchBay.classList.add("launching");
+  launchStatus.textContent = `Launching "${launchData.task}" to orbit...`;
+  window.setTimeout(() => {
+    launchStatus.textContent = "Launch complete. Your one thing is in orbit.";
+  }, 1850);
 }
 
 function buildHandoffPrompt(data) {
@@ -165,11 +208,12 @@ ${data.humanTask || "(not specified)"}
 Return the output now.`;
 }
 
-function renderCard(data) {
+function renderOneThingCard(task) {
   const canvas = document.getElementById("cardCanvas");
   const ctx = canvas.getContext("2d");
   const width = canvas.width;
   const height = canvas.height;
+  const payload = buildPayloadIdentity(task);
 
   ctx.clearRect(0, 0, width, height);
 
@@ -182,45 +226,23 @@ function renderCard(data) {
 
   ctx.fillStyle = "#56d7c6";
   ctx.font = "700 36px Segoe UI";
-  ctx.fillText("MISSION CONTROL HANDOFF CARD", 70, 90);
+  ctx.fillText("ONE THING LAUNCH CARD", 70, 90);
 
-  ctx.fillStyle = "#f3fbff";
+  ctx.fillStyle = payload.color;
   ctx.font = "700 64px Segoe UI";
-  wrapText(ctx, data.task || "Task to hand off", 70, 170, width - 140, 74);
-
-  ctx.font = "500 30px Segoe UI";
-  ctx.fillStyle = "#b9d1df";
-  ctx.fillText(`From: ${data.humanName}    To: ${data.aiName}`, 70, 330);
-
-  let y = 390;
-  y = drawSection(ctx, "Context", data.context, y, width);
-  y = drawSection(ctx, "Inputs", bulletText(data.inputs), y, width);
-  y = drawSection(ctx, "Output format", data.outputFormat, y, width);
-  y = drawSection(ctx, "Constraints", bulletText(data.constraints), y, width);
-  y = drawSection(ctx, "Done when", data.doneWhen, y, width);
-  y = drawSection(ctx, "Work with AI together", data.collabTask, y, width);
-  y = drawSection(ctx, "Human-only focus", data.humanTask, y, width);
+  ctx.fillText(payload.symbol, 70, 190);
 
   ctx.fillStyle = "#7ec7de";
-  ctx.font = "500 20px Segoe UI";
-  ctx.fillText(`Generated ${new Date().toLocaleString()}`, 70, height - 40);
-}
-
-function drawSection(ctx, label, value, y, width) {
-  const safeValue = value && value.trim() ? value : "(not specified)";
-  ctx.fillStyle = "#56d7c6";
-  ctx.font = "700 27px Segoe UI";
-  ctx.fillText(label, 70, y);
+  ctx.font = "600 34px Segoe UI";
+  ctx.fillText(payload.id, 160, 185);
 
   ctx.fillStyle = "#f3fbff";
-  ctx.font = "500 24px Segoe UI";
-  const nextY = wrapText(ctx, safeValue, 70, y + 34, width - 140, 34);
-  return nextY + 18;
-}
+  ctx.font = "700 76px Segoe UI";
+  wrapText(ctx, task || "My one thing", 70, 300, width - 140, 86);
 
-function bulletText(items) {
-  if (!items.length) return "(none provided)";
-  return items.map((item) => `• ${item}`).join("\n");
+  ctx.fillStyle = "#a9c7d9";
+  ctx.font = "500 28px Segoe UI";
+  ctx.fillText("Handing this one task to AI today.", 70, 900);
 }
 
 function wrapText(ctx, text, x, y, maxWidth, lineHeight) {

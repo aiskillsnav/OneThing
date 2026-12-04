@@ -4,7 +4,8 @@ A lightweight static app that helps someone:
 1. Copy an interview prompt into Copilot Code Cloud.
 2. Receive a machine-readable launch code.
 3. Decode that code into a structured AI handoff.
-4. Download a shareable handoff card (PNG) and prompt text.
+4. Turn their one task into a unique payload and launch it in a mini space animation.
+5. Download a shareable one-thing card (PNG) and prompt text.
 
 ## Launch code format
 
