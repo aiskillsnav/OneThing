@@ -27,6 +27,11 @@ Keep it light and practical. Ask no more than 6 quick questions to capture:
 - constraints
 - done criteria
 
+Important interaction style:
+- Present each question as clickable choice cards (3-5 options) whenever your interface supports cards.
+- Include a "Other / custom" card option for each question.
+- If cards are not supported, present numbered options so I can reply with a number.
+
 Then return:
 1) A one-paragraph summary.
 2) A clean handoff prompt I can paste into AI.
