@@ -26,6 +26,10 @@ button{cursor:pointer;border:0;border-radius:999px;padding:12px 22px;font-weight
 .go:hover{box-shadow:0 0 40px rgba(255,160,60,.9)}
 .ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
 #err{color:#ff8a8a;min-height:1.2em;margin-top:8px;font-size:.85rem}
+.step{display:none}
+.step.on{display:block}
+.tip{font-size:.76rem;color:var(--muted);margin-top:8px}
+.promptbox{height:170px}
 #count{position:fixed;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;font-size:min(34vw,300px);font-weight:900;color:var(--fg);text-shadow:0 0 40px var(--accent);opacity:0}
 #count.pop{animation:pop .9s ease-out}
 @keyframes pop{0%{opacity:0;transform:scale(2.2)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.6)}}
@@ -69,11 +73,26 @@ pre{white-space:pre-wrap;background:rgba(0,0,0,.45);border:1px solid var(--line)
 <a class="navlink" href="galaxy.html">&#129680; VIEW THE GALAXY</a>
 <div id="stage">
  <div id="panel">
+ <div class="step on" id="stepPrompt">
   <h1>ONE THING <span>LAUNCHPAD</span></h1>
-  <p class="sub">Paste your launch code. Hand it off. Get your time back.</p>
+  <p class="sub">Start by copying the interview prompt and opening Copilot in your browser.</p>
+  <textarea class="promptbox" id="interviewPrompt" readonly></textarea>
+  <div class="row">
+   <button class="go" id="copyPrompt">Copy prompt</button>
+   <a class="ghost" id="openCopilot" href="https://copilot.microsoft.com/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center">&#129302; Open Copilot</a>
+  </div>
+  <div class="row">
+   <button class="ghost" id="toCode">I have my launch code</button>
+  </div>
+  <div class="tip" id="copyPromptStatus"></div>
+ </div>
+ <div class="step" id="stepCode">
+  <h1>PASTE YOUR <span>LAUNCH CODE</span></h1>
+  <p class="sub">Drop in your LC1 code to ignite and hand it off.</p>
   <textarea id="code" spellcheck="false" placeholder="LC1|..."></textarea>
   <div id="err"></div>
-  <div class="row"><button class="go" id="launch">&#128640; IGNITE</button><button class="ghost" id="demo">Load demo code</button></div>
+  <div class="row"><button class="go" id="launch">&#128640; IGNITE</button><button class="ghost" id="demo">Load demo code</button><button class="ghost" id="backPrompt">Back</button></div>
+ </div>
  </div>
 </div>
 <div id="status"></div>
@@ -110,6 +129,30 @@ pre{white-space:pre-wrap;background:rgba(0,0,0,.45);border:1px solid var(--line)
 <script>
 const DEMO="LC1|eyJ0YXNrIjoiU3VtbWFyaXplIGN1c3RvbWVyIHN1cnZleSBmZWVkYmFjayBpbnRvIHRoZSB0b3AgNSB0aGVtZXMiLCJjb250ZXh0IjoiUXVhcnRlcmx5IHRlYW0gcmV2aWV3OyBsZWFkZXJzIHdhbnQgd2hhdCBjdXN0b21lcnMgYXJlIHNheWluZywgZmFzdCIsImlucHV0cyI6WyJTdXJ2ZXkgZXhwb3J0IChDU1Ygb2Ygb3Blbi10ZXh0IHJlc3BvbnNlcykiXSwib3V0cHV0Rm9ybWF0IjoiNSBzbGlkZS1yZWFkeSBidWxsZXRzLCBlYWNoIHdpdGggb25lIHN1cHBvcnRpbmcgcXVvdGUiLCJjb25zdHJhaW50cyI6WyJNYXggNSB0aGVtZXMiLCJRdW90ZSBjdXN0b21lcnMgdmVyYmF0aW0sIG5vIG5hbWVzIl0sImRvbmVXaGVuIjoiSSBjYW4gcGFzdGUgaXQgaW50byB0aGUgcmV2aWV3IGRlY2sgd2l0aG91dCBlZGl0cyIsImNvbGxhYlRhc2siOiJDby13cml0ZSB0aGUgcmVjb21tZW5kYXRpb25zIHNsaWRlIiwiaHVtYW5UYXNrIjoiUHJlc2VudCB0aGUgZmluZGluZ3MgYW5kIHRha2UgcXVlc3Rpb25zIiwid2h5QWlGaXQiOiJMYXJnZSB2b2x1bWUgb2YgdGV4dDsgcGF0dGVybi1maW5kaW5nIGlzIGZhc3QsIHJlcGVhdGFibGUgQUkgd29yayIsIm1pbnV0ZXNNYW51YWwiOjkwLCJtaW51dGVzV2l0aEFJIjoyMCwidGltZXNQZXJZZWFyIjoxMn0";
 const $=id=>document.getElementById(id);
+const PROMPT=`Look at my day (calendar, email, open work) and identify:
+- one thing I can hand off to AI today,
+- one thing I can work on with AI,
+- one thing only I can do as a human.
+Offer the hand-off options as choice cards (3–5, plus "Other / custom"), or numbered options if cards aren't supported.
+
+After I pick, run a quick interview on the hand-off task only. Ask at most 4 questions, each as choice cards with an "Other / custom" option (or numbered options):
+1. Who's it for, and what should AI work from? (context + inputs)
+2. What should it hand back, and when is it done? (output format + done criteria)
+3. Any guardrails? (constraints)
+4. How long does this take me by hand, and how often do I do it? (time estimate)
+
+Then return:
+1) A one-paragraph summary including estimated time returned per year.
+2) A clean handoff prompt I can paste into AI.
+3) One launch code in this exact format: LC1|<base64url of JSON>
+
+JSON schema:
+{
+  "task":"string","context":"string","inputs":["string"],"outputFormat":"string",
+  "constraints":["string"],"doneWhen":"string","collabTask":"string","humanTask":"string",
+  "whyAiFit":"string (optional)","minutesManual":number,"minutesWithAI":number,"timesPerYear":number
+}
+Keep every field short and practical.`;
 const cv=$("sky"),cx=cv.getContext("2d");let W,H;
 function size(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}
 size();addEventListener("resize",size);
@@ -144,6 +187,11 @@ function frame(ts){
   if(phase!=="warp")drawRocket(rx,ry,sc*1.3);}
  requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
+function showStep(id){$("stepPrompt").classList.remove("on");$("stepCode").classList.remove("on");$(id).classList.add("on")}
+$("interviewPrompt").value=PROMPT;
+$("copyPrompt").addEventListener("click",async()=>{await navigator.clipboard.writeText(PROMPT);$("copyPromptStatus").textContent="Prompt copied. Paste it into Copilot, then come back with your launch code.";});
+$("toCode").addEventListener("click",()=>showStep("stepCode"));
+$("backPrompt").addEventListener("click",()=>showStep("stepPrompt"));
 function decode(raw){
  raw=raw.trim().replace(/^#/,"");if(!raw.startsWith("LC1|"))throw "Code must start with LC1|";
  let b=raw.slice(4).replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";
@@ -196,7 +244,7 @@ $("launch").addEventListener("click",launch);
 $("demo").addEventListener("click",()=>{$("code").value=DEMO});
 $("copy").addEventListener("click",()=>{navigator.clipboard.writeText($("prompt").textContent);$("copy").textContent="Copied \u2713"});
 $("again").addEventListener("click",()=>{$("mission").classList.remove("on");$("panel").classList.remove("gone");phase="idle";$("copy").textContent="Copy handoff prompt"});
-if(location.hash.length>5){$("code").value=decodeURIComponent(location.hash.slice(1))}
+if(location.hash.length>5){$("code").value=decodeURIComponent(location.hash.slice(1));showStep("stepCode")}
 </script>
 </body>
 </html>
