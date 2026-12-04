@@ -18,9 +18,25 @@ body {
   font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
   color: var(--text);
   background:
+    radial-gradient(circle at 16% 22%, rgba(255, 255, 255, 0.3) 1px, transparent 2px),
+    radial-gradient(circle at 72% 18%, rgba(255, 255, 255, 0.24) 1px, transparent 2px),
+    radial-gradient(circle at 60% 44%, rgba(255, 255, 255, 0.28) 1px, transparent 2px),
+    radial-gradient(circle at 32% 66%, rgba(255, 255, 255, 0.2) 1px, transparent 2px),
+    radial-gradient(circle at 88% 62%, rgba(255, 255, 255, 0.24) 1px, transparent 2px),
+    radial-gradient(circle at 45% 82%, rgba(255, 255, 255, 0.2) 1px, transparent 2px),
     radial-gradient(circle at 20% 20%, #123a52 0%, transparent 36%),
     radial-gradient(circle at 80% 10%, #33235f 0%, transparent 32%),
     var(--bg);
+  background-size:
+    280px 280px,
+    360px 360px,
+    420px 420px,
+    320px 320px,
+    380px 380px,
+    460px 460px,
+    auto,
+    auto,
+    auto;
 }
 
 .shell {
